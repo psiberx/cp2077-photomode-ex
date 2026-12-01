@@ -33,6 +33,7 @@ protected:
     };
 
     static void OnLoadTweakDB();
+    static void PatchExpansionCharacterGate(uint32_t aStockCharacterCount);
     static void OnActivate(Red::gamePhotoModeSystem* aSystem);
     static void OnFinalize(Red::gamePhotoModeSystem* aSystem);
     static void OnDeactivate(Red::gamePhotoModeSystem* aSystem);

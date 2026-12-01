@@ -40,6 +40,7 @@ constexpr uint32_t PhotoModeSystem_ApplyPuppetTransforms = 2694650124;
 constexpr uint32_t PhotoModeSystem_SetRelativePosition = 1847598004;
 constexpr uint32_t PhotoModeSystem_SyncRelativePosition = 527504234;
 constexpr uint32_t PhotoModeSystem_HandleCategoryChange = 4088864130;
+constexpr uint32_t PhotoModeSystem_BuildCharacterGrid = 2905018713;
 
 constexpr uint32_t TweakDB_Load = 63182599; // game::data::TweakDB::LoadOptimized
 }
