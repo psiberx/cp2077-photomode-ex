@@ -51,6 +51,9 @@ constexpr Red::CName ManMassiveTag = "ManMassive";
 constexpr Red::CName CatTag = "Cat";
 
 constexpr uint32_t DummyCharacterSlots = 2;
+
+constexpr int32_t GridIconToCharacterOffset = 2;
+constexpr int32_t FirstExpansionCharacterIndex = 0x2A;
 }
 
 void OnAdjustPuppetPosition(Red::Vector3* aResult, uint64_t* a2, uint64_t* a3, uint64_t* a4, Red::Vector3* a5,
@@ -156,6 +159,8 @@ void App::PhotoModeExService::OnLoadTweakDB()
     if (addedCharacterRecords.empty())
         return;
 
+    PatchExpansionCharacterGate(puppetList.Size());
+
     {
         s_dummyCharacterIndex = puppetList.Size();
 
@@ -242,6 +247,69 @@ void App::PhotoModeExService::OnLoadTweakDB()
     Red::SetFlat("photo_mode.general.collisionHeightForPhotoModePuppet", collisionHeightList);
 
     s_maxCharacterIndex = puppetList.Size() - 1;
+}
+
+void App::PhotoModeExService::PatchExpansionCharacterGate(uint32_t aStockCharacterCount)
+{
+    static bool s_attempted = false;
+    if (s_attempted)
+        return;
+    s_attempted = true;
+
+    // Without Phantom Liberty the grid drops every character from index 42 on (lea eax,[rbx+2]; cmp eax,0x2A; jae).
+    // Rewritten to drop only the stock expansion range [42, stock count): lea eax,[rbx-0x28]; cmp eax,N; jb.
+    const int32_t expansionCount = static_cast<int32_t>(aStockCharacterCount) - FirstExpansionCharacterIndex;
+    if (expansionCount <= 0 || expansionCount > 0x7F)
+    {
+        LogError("Expansion character gate is not patched: N = {} is out of range 1..127.", expansionCount);
+        return;
+    }
+
+    auto& code = Core::RawPtr<Red::AddressLib::PhotoModeSystem_BuildCharacterGrid, uint8_t[0x8000]>::Ref();
+    const uint8_t pattern[] = {0x8D, 0x43, static_cast<uint8_t>(GridIconToCharacterOffset),
+                               0x83, 0xF8, static_cast<uint8_t>(FirstExpansionCharacterIndex), 0x73};
+
+    auto formatBytes = [](const uint8_t* aBytes, size_t aSize) {
+        std::string text;
+        for (size_t i = 0; i < aSize; ++i)
+            text += std::format("{}{:02X}", i ? " " : "", aBytes[i]);
+        return text;
+    };
+
+    uint8_t* site = nullptr;
+    uint32_t matches = 0;
+    for (auto it = std::search(std::begin(code), std::end(code), std::begin(pattern), std::end(pattern));
+         it != std::end(code); it = std::search(it + 1, std::end(code), std::begin(pattern), std::end(pattern)))
+    {
+        site = &*it;
+        ++matches;
+    }
+
+    if (matches != 1)
+    {
+        LogError("Expansion character gate is not patched: pattern {} matched {} times, expected 1.",
+                 formatBytes(pattern, sizeof(pattern)), matches);
+        return;
+    }
+
+    const uint8_t skipOffset = site[7];
+
+    const uint8_t patch[] = {0x8D, 0x43, static_cast<uint8_t>(GridIconToCharacterOffset - FirstExpansionCharacterIndex),
+                             0x83, 0xF8, static_cast<uint8_t>(expansionCount),
+                             0x72, skipOffset};
+
+    DWORD oldProtect = 0;
+    if (!VirtualProtect(site, sizeof(patch), PAGE_EXECUTE_READWRITE, &oldProtect))
+    {
+        LogError("Expansion character gate is not patched: VirtualProtect failed ({}).", GetLastError());
+        return;
+    }
+
+    std::memcpy(site, patch, sizeof(patch));
+    VirtualProtect(site, sizeof(patch), oldProtect, &oldProtect);
+    FlushInstructionCache(GetCurrentProcess(), site, sizeof(patch));
+
+    LogInfo("Photo Mode expansion character patch is successfully applied.");
 }
 
 void App::PhotoModeExService::OnActivate(Red::gamePhotoModeSystem* aSystem)
@@ -942,14 +1010,30 @@ void App::PhotoModeExService::OnSetupGridSelector(void* aCallback, uint64_t aEve
                                                   Red::DynArray<Red::gameuiPhotoModeOptionGridButtonData>& aElements,
                                                   uint32_t& aElementsCount, uint32_t& aElementsInRow)
 {
-    if (aAttribute == CharacterPickAttribute && s_dummyCharacterIndex && aElements.Size() >= s_dummyCharacterIndex)
-    {
-        aElementsCount -= DummyCharacterSlots;
+    if (aAttribute != CharacterPickAttribute || !s_dummyCharacterIndex)
+        return;
 
-        for (auto i = DummyCharacterSlots; i > 0; --i)
+    const int32_t firstDummyIcon = s_dummyCharacterIndex - GridIconToCharacterOffset;
+    const int32_t firstAddedIcon = firstDummyIcon + static_cast<int32_t>(DummyCharacterSlots);
+
+    uint32_t removedCount = 0;
+
+    for (int32_t i = static_cast<int32_t>(aElements.Size()) - 1; i >= 0; --i)
+    {
+        const auto icon = aElements[i].optionData;
+
+        if (icon >= firstDummyIcon && icon < firstAddedIcon)
         {
-            aElements.RemoveAt(s_dummyCharacterIndex - 1);
+            aElements.RemoveAt(i);
+            ++removedCount;
         }
+    }
+
+    aElementsCount -= removedCount;
+
+    if (removedCount != DummyCharacterSlots)
+    {
+        LogError("Character grid: expected {} placeholders, removed {}.", DummyCharacterSlots, removedCount);
     }
 }
 
