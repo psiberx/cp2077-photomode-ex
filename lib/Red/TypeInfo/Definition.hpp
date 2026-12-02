@@ -189,8 +189,8 @@ inline void ExtractArgs(C* aContext, CStackFrame* aFrame, std::tuple<Args...>& a
 }
 
 template<typename R>
-inline void AssignReturnValue(R* aRetValue, CBaseRTTIType* aRetValueType,
-                              FinalRetType<R>* aRetBuffer, CBaseRTTIType* aRetBufferType)
+inline void AssignReturnValue(R* aRetValue, rtti::IType* aRetValueType,
+                              FinalRetType<R>* aRetBuffer, rtti::IType* aRetBufferType)
 {
     if (aRetBuffer)
     {
@@ -214,7 +214,7 @@ inline ScriptingFunction_t<void*> MakeNativeFunction()
 
     static const auto s_retType = !std::is_void_v<R> ? ResolveType<FinalRetType<R>>() : nullptr;
 
-    auto f = [](C* aContext, CStackFrame* aFrame, R* aRet, CBaseRTTIType* aRetType) -> void
+    auto f = [](C* aContext, CStackFrame* aFrame, R* aRet, rtti::IType* aRetType) -> void
     {
         Args args;
         ExtractArgs(aContext, aFrame, args);
@@ -261,7 +261,7 @@ inline ScriptingFunction_t<void*> MakeNativeGetter()
 
     static const auto s_retType = ResolveType<Value>();
 
-    auto f = [](Context* aContext, CStackFrame* aFrame, Value* aRet, CBaseRTTIType* aRetType) -> void
+    auto f = [](Context* aContext, CStackFrame* aFrame, Value* aRet, rtti::IType* aRetType) -> void
     {
         ++aFrame->code;
         AssignReturnValue(&(aContext->*AProperty), s_retType, aRet, aRetType);
@@ -337,7 +337,7 @@ concept IsNativeFunctionPtr = Detail::IsFunctionPtr<F>
     && std::is_pointer_v<typename Detail::FunctionPtr<F>::template argument_type<3>>
     && Detail::IsTypeOrVoid<std::remove_pointer_t<typename Detail::FunctionPtr<F>::template argument_type<3>>>;
 
-inline std::string MakeScriptTypeName(CBaseRTTIType* aType)
+inline std::string MakeScriptTypeName(rtti::IType* aType)
 {
     switch (aType->GetType())
     {
@@ -631,7 +631,7 @@ public:
         auto* type = ResolveType<Value>();
         auto* prop = CProperty::Create(type, aName, nullptr, static_cast<uint32_t>(offset), nullptr, aFlags);
 
-        props.PushBack(prop);
+        RegisterPropery(prop);
 
         return prop;
     }
@@ -642,7 +642,7 @@ public:
         auto* type = ResolveType<TProperty>();
         auto* prop = CProperty::Create(type, aName, nullptr, aOffset, nullptr, aFlags);
 
-        props.PushBack(prop);
+        RegisterPropery(prop);
 
         return prop;
     }
@@ -661,6 +661,26 @@ public:
         RegisterFunction(func);
 
         return func;
+    }
+
+    void RegisterPropery(CProperty* aProp)
+    {
+        auto propExists = false;
+
+        for (auto& existingProp : props)
+        {
+            if (existingProp->name == aProp->name)
+            {
+                existingProp = aProp;
+                propExists = true;
+                break;
+            }
+        }
+
+        if (!propExists)
+        {
+            props.PushBack(aProp);
+        }
     }
 
     void RegisterFunction(CClassFunction* aFunc)
@@ -811,6 +831,28 @@ class ClassDescriptorDefaultImpl : public ClassDescriptor<TClass>
 
         std::memset(allocResult.memory, 0, allocResult.size);
         return allocResult.memory;
+    }
+};
+
+template<typename TClass>
+class ClassExtender : public ClassDescriptor<TClass>
+{
+public:
+    template<auto AProperty>
+    requires Detail::IsPropertyPtr<decltype(AProperty)>
+    CProperty* AddProperty(const char* aName, CProperty::Flags aFlags = {})
+    {
+        aFlags.notSerializable = 1;
+
+        return ClassDescriptor<TClass>::template AddProperty<AProperty>(aName, aFlags);
+    }
+
+    template<typename TProperty>
+    CProperty* AddProperty(uint32_t aOffset, const char* aName, CProperty::Flags aFlags = {})
+    {
+        aFlags.notSerializable = 1;
+
+        return ClassDescriptor<TClass>::template AddProperty<TProperty>(aOffset, aName, aFlags);
     }
 };
 
@@ -1183,7 +1225,7 @@ struct ClassDefinition
 template<typename TClass, Scope AScope>
 struct ClassExpansion
 {
-    using Descriptor = ClassDescriptor<TClass>;
+    using Descriptor = ClassExtender<TClass>;
     using Specialization = TypeInfoBuilder<AScope>;
 
     static inline void DescribeType()
