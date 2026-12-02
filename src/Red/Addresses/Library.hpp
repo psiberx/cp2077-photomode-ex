@@ -22,6 +22,7 @@ constexpr uint32_t PhotoModeSystem_Deactivate = 3043759683;
 constexpr uint32_t PhotoModeSystem_GetAttributeValue = 818420519;
 constexpr uint32_t PhotoModeSystem_SetAttributeValue = 815536999;
 constexpr uint32_t PhotoModeSystem_ProcessAttribute = 2433030483;
+constexpr uint32_t PhotoModeSystem_RefreshUIOptions = 2905018713;
 constexpr uint32_t PhotoModeSystem_RegisterCharacter = 516507120;
 constexpr uint32_t PhotoModeSystem_RegisterPoses = 3714525185;
 constexpr uint32_t PhotoModeSystem_RegisterWeaponPoses = 63451769;

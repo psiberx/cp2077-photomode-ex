@@ -50,7 +50,9 @@ constexpr Red::CName ManBigTag = "ManBig";
 constexpr Red::CName ManMassiveTag = "ManMassive";
 constexpr Red::CName CatTag = "Cat";
 
-constexpr uint32_t DummyCharacterSlots = 2;
+constexpr int32_t DummyCharacterSlots = 2;
+constexpr int32_t PlayerCharacterSlots = 2;
+constexpr int32_t DLCCharacterSlots = 53 - 42;
 }
 
 void OnAdjustPuppetPosition(Red::Vector3* aResult, uint64_t* a2, uint64_t* a3, uint64_t* a4, Red::Vector3* a5,
@@ -121,6 +123,48 @@ void App::PhotoModeExService::OnLoadTweakDB()
         s_characterRecordMap[characterIndex] = characterID;
     }
 
+    s_hiddenCharacterStartIndex = static_cast<int32_t>(puppetList.Size());
+    s_hiddenCharacterCount = DummyCharacterSlots;
+
+    s_totalCharacterCount = s_hiddenCharacterStartIndex + s_hiddenCharacterCount;
+
+    {
+        bool isEP1;
+        Red::CallGlobal("IsEP1", isEP1);
+
+        if (!isEP1)
+        {
+            s_hiddenCharacterStartIndex -= DLCCharacterSlots;
+            s_hiddenCharacterCount += DLCCharacterSlots;
+        }
+
+        auto dummyName = "PhotoModeNpcs.DoNotTouch";
+        Red::CreateRecord(dummyName, "PhotoModeSticker");
+
+        iconList.Resize(s_totalCharacterCount - PlayerCharacterSlots);
+        puppetList.Resize(s_totalCharacterCount);
+        nameList.Resize(s_totalCharacterCount);
+        factList.Resize(s_totalCharacterCount);
+        enabledList.Resize(s_totalCharacterCount);
+        customizationList.Resize(s_totalCharacterCount);
+        expressionList.Resize(s_totalCharacterCount);
+        collisionRadiusList.Resize(s_totalCharacterCount);
+        collisionHeightList.Resize(s_totalCharacterCount);
+
+        for (auto i = 0; i < s_hiddenCharacterCount; ++i)
+        {
+            iconList[s_hiddenCharacterStartIndex + i - PlayerCharacterSlots] = dummyName;
+            puppetList[s_hiddenCharacterStartIndex + i] = "";
+            nameList[s_hiddenCharacterStartIndex + i] = "";
+            factList[s_hiddenCharacterStartIndex + i] = "";
+            enabledList[s_hiddenCharacterStartIndex + i] = false;
+            customizationList[s_hiddenCharacterStartIndex + i] = false;
+            expressionList[s_hiddenCharacterStartIndex + i] = false;
+            collisionRadiusList[s_hiddenCharacterStartIndex + i] = 0.0;
+            collisionHeightList[s_hiddenCharacterStartIndex + i] = 0.0;
+        }
+    }
+
     Core::SortedMap<std::string, Red::Handle<Red::gamedataCharacter_Record>> addedCharacterRecords;
 
     for (const auto& characterRecord : Red::GetRecords<Red::gamedataCharacter_Record>())
@@ -151,29 +195,6 @@ void App::PhotoModeExService::OnLoadTweakDB()
         }
 
         addedCharacterRecords[characterStr.c_str()] = characterRecord;
-    }
-
-    if (addedCharacterRecords.empty())
-        return;
-
-    {
-        s_dummyCharacterIndex = puppetList.Size();
-
-        auto dummyName = "PhotoModeNpcs.DoNotTouch";
-        Red::CreateRecord(dummyName, "PhotoModeSticker");
-
-        for (auto i = DummyCharacterSlots; i > 0; --i)
-        {
-            iconList.PushBack(dummyName);
-            puppetList.PushBack("");
-            nameList.PushBack("");
-            factList.PushBack("");
-            enabledList.PushBack(false);
-            customizationList.PushBack(false);
-            expressionList.PushBack(false);
-            collisionRadiusList.PushBack(0.0);
-            collisionHeightList.PushBack(0.0);
-        }
     }
 
     for (const auto& [characterStr, characterRecord] : addedCharacterRecords)
@@ -241,13 +262,13 @@ void App::PhotoModeExService::OnLoadTweakDB()
     Red::SetFlat("photo_mode.general.collisionRadiusForPhotoModePuppet", collisionRadiusList);
     Red::SetFlat("photo_mode.general.collisionHeightForPhotoModePuppet", collisionHeightList);
 
-    s_maxCharacterIndex = puppetList.Size() - 1;
+    s_totalCharacterCount = static_cast<int32_t>(puppetList.Size());
 }
 
 void App::PhotoModeExService::OnActivate(Red::gamePhotoModeSystem* aSystem)
 {
     s_photoModeSystem = aSystem;
-    s_characterAddons.reserve(s_maxCharacterIndex + 1);
+    s_characterAddons.reserve(s_totalCharacterCount);
 
     auto& characterList = Raw::PhotoModeSystem::CharacterList::Ref(aSystem);
 
@@ -942,26 +963,20 @@ void App::PhotoModeExService::OnSetupGridSelector(void* aCallback, uint64_t aEve
                                                   Red::DynArray<Red::gameuiPhotoModeOptionGridButtonData>& aElements,
                                                   uint32_t& aElementsCount, uint32_t& aElementsInRow)
 {
-    if (aAttribute == CharacterPickAttribute && s_dummyCharacterIndex && aElements.Size() >= s_dummyCharacterIndex)
+    if (aAttribute == CharacterPickAttribute && s_hiddenCharacterStartIndex && aElementsCount >= s_hiddenCharacterStartIndex)
     {
-        aElementsCount -= DummyCharacterSlots;
-
-        for (auto i = DummyCharacterSlots; i > 0; --i)
-        {
-            aElements.RemoveAt(s_dummyCharacterIndex - 1);
-        }
+        aElements.Erase(aElements.Begin() + s_hiddenCharacterStartIndex - 1,
+                        aElements.Begin() + s_hiddenCharacterStartIndex + s_hiddenCharacterCount - 1);
+        aElementsCount = aElements.Size();
     }
 }
 
 void App::PhotoModeExService::OnSetNpcImage(void* aCallback, uint32_t aCharacterIndex, Red::ResourcePath aAtlasPath,
                                             Red::CName aImagePart, int32_t aImageIndex)
 {
-    if (s_dummyCharacterIndex)
+    if (s_hiddenCharacterStartIndex && aImageIndex >= s_hiddenCharacterStartIndex)
     {
-        if (aImageIndex >= s_dummyCharacterIndex)
-        {
-            aImageIndex -= DummyCharacterSlots;
-        }
+        aImageIndex -= s_hiddenCharacterCount;
     }
 
     Raw::PhotoModeMenuController::SetNpcImageCallback(aCallback, aCharacterIndex, aAtlasPath, aImagePart, aImageIndex);

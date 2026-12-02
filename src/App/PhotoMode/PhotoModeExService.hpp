@@ -97,7 +97,8 @@ protected:
     static inline Core::SortedMap<uint32_t, CharacterSource> s_extraCharacters;
     static inline Core::SortedMap<Red::TweakDBID, uint32_t> s_characterIndexMap;
     static inline Core::SortedMap<uint32_t, Red::TweakDBID> s_characterRecordMap;
-    static inline int32_t s_dummyCharacterIndex{0};
-    static inline int32_t s_maxCharacterIndex{0};
+    static inline int32_t s_hiddenCharacterStartIndex{0};
+    static inline int32_t s_hiddenCharacterCount{0};
+    static inline int32_t s_totalCharacterCount{0};
 };
 }
