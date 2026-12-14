@@ -6,7 +6,7 @@ void App::PhotoModeNpcPatch::OnBootstrap()
 
     {
         auto& code = Core::RawPtr<Red::AddressLib::PhotoModeSystem_ProcessAttribute, uint8_t[0x8000]>::Ref();
-        uint8_t op[] = {0x41, 0x8D, 0x40, 0xFE, 0x83, 0xF8, 0x32};
+        uint8_t op[] = {0x41, 0x8D, 0x45, 0xFE, 0x83, 0xF8, 0x32};
 
         DWORD oldProtect = 0;
         VirtualProtect(code, sizeof(code), PAGE_EXECUTE_WRITECOPY, &oldProtect);
@@ -35,8 +35,8 @@ void App::PhotoModeNpcPatch::OnBootstrap()
     }
 
     {
-        auto& code = Core::RawPtr<Red::AddressLib::PhotoModeSystem_RefreshUIOptions, uint8_t[0x4000]>::Ref();
-        uint8_t op[] = {0x8D, 0x43, 0x02, 0x83, 0xF8, 0x2A};
+        auto& code = Core::RawPtr<Red::AddressLib::PhotoModeSystem_RefreshUIOptions, uint8_t[0x8000]>::Ref();
+        uint8_t op[] = {0x8D, 0x46, 0x02, 0x83, 0xF8, 0x2A};
 
         DWORD oldProtect = 0;
         VirtualProtect(code, sizeof(code), PAGE_EXECUTE_WRITECOPY, &oldProtect);

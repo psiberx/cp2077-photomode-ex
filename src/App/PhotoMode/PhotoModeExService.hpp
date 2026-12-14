@@ -37,7 +37,7 @@ protected:
     static void OnFinalize(Red::gamePhotoModeSystem* aSystem);
     static void OnDeactivate(Red::gamePhotoModeSystem* aSystem);
     static void OnRegisterPoses(Red::gamePhotoModeSystem* aSystem, uint32_t aCharacterIndex,
-                                Red::PhotoModeCharacterType aCharacterType);
+                                Red::PhotoModeCharacterType aCharacterType, uint64_t a4, uint64_t a5);
     static void OnRegisterWeaponPoses(Red::gamePhotoModeSystem* aSystem, uint32_t aCharacterIndex,
                                       Red::DynArray<Red::gamedataItemType>& aItemTypes);
     static void OnPrepareCategories(Red::gamePhotoModeSystem* aSystem, uint32_t aCharacterIndex, uint64_t a3);
@@ -62,8 +62,8 @@ protected:
     static void FixRelativePosition(Red::PhotoModeCharacter* aCharacter);
     static void OnSyncRelativePosition(Red::gamePhotoModeSystem* aSystem, bool a2);
     static void OnProcessAttribute(Red::gamePhotoModeSystem* aSystem, uint32_t aAttribute);
-    static void OnAddMenuItem(Red::gameuiPhotoModeMenuController* aController, Red::CName aEventName,
-                              const Red::CString& aLabel, uint32_t aAttribute, uint32_t aPage);
+    static void OnAddMenuItem(Red::gameuiPhotoModeMenuController* aController, const Red::CName& aEventName, void* aRet,
+                              const Red::CString& aLabel, const uint32_t& aAttribute, const uint32_t& aPage);
     static void OnSetAttributeEnabled(Red::gameuiPhotoModeMenuController* aController, uint32_t aAttribute,
                                       bool aEnabled);
     static void OnSetupOptionSelector(void* aCallback, uint64_t aEvent,

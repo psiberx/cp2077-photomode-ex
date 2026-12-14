@@ -134,7 +134,7 @@ constexpr auto RegisterCharacter = Core::RawFunc<
 constexpr auto RegisterPoses = Core::RawFunc<
     /* addr = */ Red::AddressLib::PhotoModeSystem_RegisterPoses,
     /* type = */ void (*)(Red::gamePhotoModeSystem* aSystem, uint32_t aCharacterIndex,
-                          Red::PhotoModeCharacterType aCharacterType)>();
+                          Red::PhotoModeCharacterType aCharacterType, uint64_t a4, uint64_t a5)>();
 
 constexpr auto RegisterWeaponPoses = Core::RawFunc<
     /* addr = */ Red::AddressLib::PhotoModeSystem_RegisterWeaponPoses,
@@ -216,8 +216,8 @@ namespace Raw::PhotoModeMenuController
 {
 constexpr auto AddMenuItem = Core::RawFunc<
     /* addr = */ Red::AddressLib::PhotoModeMenuController_AddMenuItem,
-    /* type = */ void (*)(Red::gameuiPhotoModeMenuController* aController, Red::CName aEventName,
-                          const Red::CString& aLabel, uint32_t aAttribute, uint32_t aPage)>();
+    /* type = */ void (*)(Red::gameuiPhotoModeMenuController* aController, const Red::CName& aEventName, void* aRet,
+                          const Red::CString& aLabel, const uint32_t& aAttribute, const uint32_t& aPage)>();
 
 constexpr auto SetAttributeEnabled = Core::RawFunc<
     /* addr = */ Red::AddressLib::PhotoModeMenuController_SetAttributeEnabled,

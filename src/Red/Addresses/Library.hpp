@@ -4,10 +4,10 @@ namespace Red::AddressLib
 {
 constexpr uint32_t Main = 240386859;
 
-constexpr uint32_t EngineConfig_GetInstance = 3182170505;
-constexpr uint32_t EngineConfigStore_GetVar = 3758823966;
+constexpr uint32_t EngineConfig_GetInstance = 3182170505; // symbol: Config::GetConfigSystem
+constexpr uint32_t EngineConfigStore_GetVar = 2127699812;
 
-constexpr uint32_t PhotoModeMenuController_AddMenuItem = 3959824448;
+constexpr uint32_t PhotoModeMenuController_AddMenuItem = 4229637330; // rtti::CallEventRet<bool,red::String,unsigned int,unsigned int>
 constexpr uint32_t PhotoModeMenuController_SetAttributeEnabled = 1413222104;
 constexpr uint32_t PhotoModeMenuController_SetupScrollBar = 1717706078;
 constexpr uint32_t PhotoModeMenuController_SetupOptionSelector = 4152117147;
@@ -18,13 +18,13 @@ constexpr uint32_t PhotoModeMenuController_FireSetupOptionSelectorEvent = 326422
 
 constexpr uint32_t PhotoModeSystem_Activate = 2593396187;
 constexpr uint32_t PhotoModeSystem_Finalize = 2623149552;
-constexpr uint32_t PhotoModeSystem_Deactivate = 3043759683;
+constexpr uint32_t PhotoModeSystem_Deactivate = 2297827470;
 constexpr uint32_t PhotoModeSystem_GetAttributeValue = 818420519;
 constexpr uint32_t PhotoModeSystem_SetAttributeValue = 815536999;
-constexpr uint32_t PhotoModeSystem_ProcessAttribute = 2433030483;
+constexpr uint32_t PhotoModeSystem_ProcessAttribute = 2433030483; // game::PhotoModeSystem::ApplyAttribute
 constexpr uint32_t PhotoModeSystem_RefreshUIOptions = 2905018713;
 constexpr uint32_t PhotoModeSystem_RegisterCharacter = 516507120;
-constexpr uint32_t PhotoModeSystem_RegisterPoses = 3714525185;
+constexpr uint32_t PhotoModeSystem_RegisterPoses = 3706208760;
 constexpr uint32_t PhotoModeSystem_RegisterWeaponPoses = 63451769;
 constexpr uint32_t PhotoModeSystem_RegisterClothingItems = 1375351833;
 constexpr uint32_t PhotoModeSystem_UpdatePoseDependents = 1140595503;

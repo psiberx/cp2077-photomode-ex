@@ -313,11 +313,11 @@ void App::PhotoModeExService::OnDeactivate(Red::gamePhotoModeSystem* aSystem)
 }
 
 void App::PhotoModeExService::OnRegisterPoses(Red::gamePhotoModeSystem* aSystem, uint32_t aCharacterIndex,
-                                              Red::PhotoModeCharacterType aCharacterType)
+                                              Red::PhotoModeCharacterType aCharacterType, uint64_t a4, uint64_t a5)
 {
     if (!s_extraCharacters.contains(aCharacterIndex))
     {
-        Raw::PhotoModeSystem::RegisterPoses(aSystem, aCharacterIndex, aCharacterType);
+        Raw::PhotoModeSystem::RegisterPoses(aSystem, aCharacterIndex, aCharacterType, a4, a5);
     }
 }
 
@@ -847,8 +847,9 @@ void App::PhotoModeExService::OnProcessAttribute(Red::gamePhotoModeSystem* aSyst
     }
 }
 
-void App::PhotoModeExService::OnAddMenuItem(Red::gameuiPhotoModeMenuController* aController, Red::CName aEventName,
-                                            const Red::CString& aLabel, uint32_t aAttribute, uint32_t aPage)
+void App::PhotoModeExService::OnAddMenuItem(Red::gameuiPhotoModeMenuController* aController, const Red::CName& aEventName,
+                                            void* aRet, const Red::CString& aLabel, const uint32_t& aAttribute,
+                                            const uint32_t& aPage)
 {
     s_photoModeController = aController;
 
@@ -856,34 +857,34 @@ void App::PhotoModeExService::OnAddMenuItem(Red::gameuiPhotoModeMenuController* 
     {
     case CameraSpeedAttribute:
     {
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aLabel, aAttribute, aPage);
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, GetLocalizedText("UI-Settings-Interface-InputSchemesMode"), ControlSchemaAttribute, aPage);
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, "Snap To Terrain", SnapToTerrainAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, aLabel, aAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, GetLocalizedText("UI-Settings-Interface-InputSchemesMode"), ControlSchemaAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, "Snap To Terrain", SnapToTerrainAttribute, aPage);
         break;
     }
     case PlayerYawAttribute:
     {
         std::string label = aLabel.c_str(); // GetLocalizedText("UI-PhotoMode-MenuItemPoseAdjustRotation")
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, label + " Y", PlayerYawAttribute, aPage);
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, label + " P", PlayerPitchAttribute, aPage);
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, label + " R", PlayerRollAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, label + " Y", PlayerYawAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, label + " P", PlayerPitchAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, label + " R", PlayerRollAttribute, aPage);
         break;
     }
     case CharacterYawAttribute:
     {
         std::string label = aLabel.c_str(); // GetLocalizedText("UI-PhotoMode-MenuItemPoseAdjustRotation")
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, label + " Y", CharacterYawAttribute, aPage);
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, label + " P", CharacterPitchAttribute, aPage);
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, label + " R", CharacterRollAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, label + " Y", CharacterYawAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, label + " P", CharacterPitchAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, label + " R", CharacterRollAttribute, aPage);
         break;
     }
     case CharacterFirstAttribute:
     {
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, GetLocalizedText(28758ull), CharacterAppearanceAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, GetLocalizedText(28758ull), CharacterAppearanceAttribute, aPage);
     }
     default:
     {
-        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aLabel, aAttribute, aPage);
+        Raw::PhotoModeMenuController::AddMenuItem(aController, aEventName, aRet, aLabel, aAttribute, aPage);
     }
     }
 }
