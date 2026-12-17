@@ -400,7 +400,7 @@ uint64_t App::PhotoModeExService::OnGetAvailablePosesCount(Red::gamePhotoModeSys
 }
 
 void App::PhotoModeExService::OnUpdatePoseDependents(Red::gamePhotoModeSystem* aSystem, uint32_t aCategoryIndex,
-                                                     uint32_t aPoseIndex, Red::PhotoModeCharacter* aCharacter)
+                                                     uint32_t aPoseIndex, Red::PhotoModeCharacter* aCharacter, bool a5)
 {
     auto extracCharacter = s_extraCharacters.find(aCharacter->characterIndex);
     if (extracCharacter != s_extraCharacters.end())
@@ -414,7 +414,7 @@ void App::PhotoModeExService::OnUpdatePoseDependents(Red::gamePhotoModeSystem* a
     //     lookAtCameraPreset = LookAtCameraTorsoPreset;
     // }
 
-    Raw::PhotoModeSystem::UpdatePoseDependents(aSystem, aCategoryIndex, aPoseIndex, aCharacter);
+    Raw::PhotoModeSystem::UpdatePoseDependents(aSystem, aCategoryIndex, aPoseIndex, aCharacter, a5);
 
     if (extracCharacter != s_extraCharacters.end())
     {

@@ -172,7 +172,7 @@ constexpr auto GetAvailablePosesCount = Core::RawFunc<
 constexpr auto UpdatePoseDependents = Core::RawFunc<
     /* addr = */ Red::AddressLib::PhotoModeSystem_UpdatePoseDependents,
     /* type = */ void (*)(Red::gamePhotoModeSystem* aSystem, uint32_t aCategoryIndex, uint32_t aPoseIndex,
-                          Red::PhotoModeCharacter* aCharacter)>();
+                          Red::PhotoModeCharacter* aCharacter, bool a5)>();
 
 
 // Since 2.5 the spawn transform is no longer calculated as a whole,

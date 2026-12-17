@@ -49,7 +49,7 @@ protected:
     static uint64_t OnGetAvailablePosesCount(Red::gamePhotoModeSystem* aSystem, uint32_t aCharacterIndex,
                                             uint32_t aCategoryIndex);
     static void OnUpdatePoseDependents(Red::gamePhotoModeSystem* aSystem, uint32_t aCategoryIndex, uint32_t aPoseIndex,
-                                       Red::PhotoModeCharacter* aCharacter);
+                                       Red::PhotoModeCharacter* aCharacter, bool a5);
     static Red::Vector3* OnCalculateSpawnOffset(Red::gamePhotoModeSystem* aSystem, Red::Vector3* aOffset,
                                                 const Red::Transform& aInitialTransform, float aDistance, bool a5,
                                                 uint32_t aSlot);
